@@ -17,3 +17,9 @@ logs/
 
 # Local database files
 /data/
+
+# Test and coverage artifacts
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
