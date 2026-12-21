@@ -1,4 +1,6 @@
 
+from pathlib import Path
+
 import pytest
 
 from aeroassist_ai.database import connection
@@ -13,7 +15,7 @@ from aeroassist_ai.database.repository import (
 
 
 @pytest.fixture
-def database(monkeypatch, tmp_path):
+def database(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     """Give every test its own temporary database."""
     test_db = tmp_path / "test.db"
 
@@ -22,14 +24,14 @@ def database(monkeypatch, tmp_path):
     initialize_database()
 
 
-def test_create_conversation(database):
+def test_create_conversation(database: None):
     conversation_id = create_conversation()
 
     assert conversation_id is not None
     assert isinstance(conversation_id, str)
 
 
-def test_save_and_retrieve_messages(database):
+def test_save_and_retrieve_messages(database: None):
     conversation_id = create_conversation()
 
     add_message(conversation_id, "user", "Hello")
@@ -44,7 +46,7 @@ def test_save_and_retrieve_messages(database):
     assert messages[1]["content"] == "Hello! How can I help?"
 
 
-def test_delete_conversation(database):
+def test_delete_conversation(database: None):
     conversation_id = create_conversation()
 
     add_message(conversation_id, "user", "Please delete this chat")
@@ -54,7 +56,7 @@ def test_delete_conversation(database):
     assert get_messages(conversation_id) == []
 
 
-def test_add_message_rejects_invalid_role(database):
+def test_add_message_rejects_invalid_role(database: None):
     conversation_id = create_conversation()
 
     with pytest.raises(ValueError, match="Invalid message role"):
@@ -66,7 +68,7 @@ def test_add_message_rejects_invalid_role(database):
 
     assert get_messages(conversation_id) == []
 
-def test_add_message_rejects_empty_content(database):
+def test_add_message_rejects_empty_content(database: None):
     conversation_id = create_conversation()
 
     with pytest.raises(ValueError, match="Message cannot be empty"):
@@ -78,7 +80,7 @@ def test_add_message_rejects_empty_content(database):
 
     assert get_messages(conversation_id) == []
 
-def test_add_message_rejects_nonexistent_conversation(database):
+def test_add_message_rejects_nonexistent_conversation(database: None):
     with pytest.raises(
         ValueError,
         match="Conversation does not exist",
@@ -89,7 +91,7 @@ def test_add_message_rejects_nonexistent_conversation(database):
             "Hello",
         )
 
-def test_first_user_message_sets_conversation_title(database):
+def test_first_user_message_sets_conversation_title(database: None):
     conversation_id = create_conversation()
 
     add_message(
@@ -104,7 +106,7 @@ def test_first_user_message_sets_conversation_title(database):
     assert conversations[0]["id"] == conversation_id
     assert conversations[0]["title"] == "I need help with my flight booking"
 
-def test_long_message_title_is_truncated(database):
+def test_long_message_title_is_truncated(database: None):
     conversation_id = create_conversation()
 
     long_message = "A" * 50
@@ -121,7 +123,7 @@ def test_long_message_title_is_truncated(database):
 
     assert conversations[0]["title"] == expected_title
 
-def test_list_conversations_returns_newest_first(database, monkeypatch):
+def test_list_conversations_returns_newest_first(database: None, monkeypatch: pytest.MonkeyPatch):
     timestamps = iter([
         "2026-01-01T10:00:00+00:00",
         "2026-01-01T10:01:00+00:00",
@@ -143,8 +145,8 @@ def test_list_conversations_returns_newest_first(database, monkeypatch):
 
 
 def test_later_messages_do_not_overwrite_conversation_title(
-    database,
-    monkeypatch,
+    database: None,
+    monkeypatch: pytest.MonkeyPatch,
 ):
     timestamps = iter([
         "2026-01-01T10:00:00+00:00",
